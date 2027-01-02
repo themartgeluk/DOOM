@@ -169,7 +169,7 @@ mod tests {
             let at = 14 + i * 16;
             bytes[at..at + 4].copy_from_slice(&offset.to_le_bytes());
             bytes[at + 4..at + 8].copy_from_slice(&1u32.to_le_bytes());
-            bytes[at + 8..at + 16].copy_from_slice(b"PATCH01 ");
+            bytes[at + 8..at + 16].copy_from_slice(b"PATCH01\0");
         }
         let wad = Wad::parse(bytes).unwrap();
         assert_eq!(wad.check_num_for_name("patch01"), Some(1));
