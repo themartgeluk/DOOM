@@ -1,0 +1,38 @@
+name: Linux build
+
+on:
+  push:
+    paths:
+      - "linuxdoom-1.10/**"
+      - ".github/workflows/linux-build.yml"
+  pull_request:
+    paths:
+      - "linuxdoom-1.10/**"
+      - ".github/workflows/linux-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential libx11-dev libxext-dev libnsl-dev
+      - name: Build optimized release
+        run: make -C linuxdoom-1.10 release
+      - name: Report executable size
+        run: |
+          file linuxdoom-1.10/linux/linuxxdoom
+          size linuxdoom-1.10/linux/linuxxdoom
+      - name: Upload executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: linuxdoom-optimized
+          path: linuxdoom-1.10/linux/linuxxdoom
+          if-no-files-found: error
+          retention-days: 7
