@@ -1,0 +1,24 @@
+[package]
+name = "linuxdoom-rs"
+version = "0.1.0"
+edition = "2021"
+license = "LicenseRef-DOOM-Source-Code-License"
+description = "A Rust reimplementation of the Linux DOOM 1.10 engine"
+
+[lib]
+name = "linuxdoom"
+path = "src/lib.rs"
+
+[[bin]]
+name = "linuxdoom-rs"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"
+
+[profile.dev]
+opt-level = 1
