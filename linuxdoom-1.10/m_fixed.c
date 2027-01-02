@@ -59,11 +59,20 @@ FixedDiv
 ( fixed_t	a,
   fixed_t	b )
 {
-    if ( (abs(a)>>14) >= abs(b))
-	return (a^b)<0 ? MININT : MAXINT;
-    return FixedDiv2 (a,b);
-}
+    long long aa = a;
+    long long bb = b;
 
+    // Widen before taking magnitudes so INT_MIN is handled safely.
+    if (aa < 0)
+	aa = -aa;
+    if (bb < 0)
+	bb = -bb;
+
+    if ((aa >> 14) >= bb)
+	return (a ^ b) < 0 ? MININT : MAXINT;
+
+    return FixedDiv2 (a, b);
+}
 
 
 fixed_t
@@ -77,11 +86,16 @@ FixedDiv2
     return (fixed_t) c;
 #endif
 
-    double c;
+    long long c;
 
-    c = ((double)a) / ((double)b) * FRACUNIT;
-
-    if (c >= 2147483648.0 || c < -2147483648.0)
+    if (!b)
 	I_Error("FixedDiv: divide by zero");
+
+    // 16.16 fixed-point division, using exact integer arithmetic.
+    c = ((long long)a * FRACUNIT) / b;
+
+    if (c > 2147483647LL || c < -2147483648LL)
+	I_Error("FixedDiv: result out of range");
+
     return (fixed_t) c;
 }
