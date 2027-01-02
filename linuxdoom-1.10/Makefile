@@ -2,9 +2,9 @@
 CC ?= gcc
 O ?= linux
 
-# -O2 keeps the original game fast; LTO and section GC remove unused code.
-CFLAGS ?= -O2 -flto -ffunction-sections -fdata-sections -Wall -DNORMALUNIX -DLINUX
-LDFLAGS ?= -flto -Wl,--gc-sections -s
+# LTO + section GC remove dead code; omit metadata/unwind tables to reduce size.
+CFLAGS ?= -O2 -flto -ffunction-sections -fdata-sections -fno-ident -fno-unwind-tables -fno-asynchronous-unwind-tables -Wall -DNORMALUNIX -DLINUX
+LDFLAGS ?= -flto -Wl,--gc-sections -Wl,--as-needed -Wl,--build-id=none -s
 LIBS ?= -lXext -lX11 -lnsl -lm
 
 OBJS = \
@@ -37,11 +37,10 @@ $(O)/linuxxdoom: $(OBJS) $(O)/i_main.o | $(O)
 $(O)/%.o: %.c | $(O)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-# Smaller release build: optimize for size, link-time optimize, then strip symbols.
+# Small release build: optimize for size and discard unused sections/metadata.
 release:
 	$(MAKE) clean
-	$(MAKE) CFLAGS="-Os -flto -ffunction-sections -fdata-sections -DNDEBUG -Wall -DNORMALUNIX -DLINUX" LDFLAGS="-flto -Wl,--gc-sections -s" all
-	-strip --strip-unneeded $(O)/linuxxdoom
+	$(MAKE) CFLAGS="-Os -flto -ffunction-sections -fdata-sections -fno-ident -fno-unwind-tables -fno-asynchronous-unwind-tables -DNDEBUG -Wall -DNORMALUNIX -DLINUX" LDFLAGS="-flto -Wl,--gc-sections -Wl,--as-needed -Wl,--build-id=none -s" all
 
 clean:
 	rm -f $(O)/*.o $(O)/linuxxdoom *.o *~ *.flc
