@@ -3,7 +3,7 @@ CC ?= gcc
 O ?= linux
 
 # LTO + section GC remove dead code; omit metadata/unwind tables to reduce size.
-CFLAGS ?= -O2 -flto -ffunction-sections -fdata-sections -fno-ident -fno-unwind-tables -fno-asynchronous-unwind-tables -Wall -DNORMALUNIX -DLINUX
+CFLAGS ?= -O2 -flto -ffunction-sections -fdata-sections -fno-ident -fno-unwind-tables -fno-asynchronous-unwind-tables -fcommon -Wall -DNORMALUNIX -DLINUX
 LDFLAGS ?= -flto -Wl,--gc-sections -Wl,--as-needed -Wl,--build-id=none -s
 LIBS ?= -lXext -lX11 -lnsl -lm
 
@@ -35,12 +35,14 @@ $(O)/linuxxdoom: $(OBJS) $(O)/i_main.o | $(O)
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^ $(LIBS)
 
 $(O)/%.o: %.c | $(O)
-	$(CC) $(CFLAGS) -c $< -o $@
+	$(CC) $(CFLAGS) -MMD -MP -c $< -o $@
+
+-include $(OBJS:.o=.d) $(O)/i_main.d
 
 # Small release build: optimize for size and discard unused sections/metadata.
 release:
 	$(MAKE) clean
-	$(MAKE) CFLAGS="-Os -flto -ffunction-sections -fdata-sections -fno-ident -fno-unwind-tables -fno-asynchronous-unwind-tables -DNDEBUG -Wall -DNORMALUNIX -DLINUX" LDFLAGS="-flto -Wl,--gc-sections -Wl,--as-needed -Wl,--build-id=none -s" all
+	$(MAKE) CFLAGS="-Os -flto -ffunction-sections -fdata-sections -fno-ident -fno-unwind-tables -fno-asynchronous-unwind-tables -fcommon -DNDEBUG -Wall -DNORMALUNIX -DLINUX" LDFLAGS="-flto -Wl,--gc-sections -Wl,--as-needed -Wl,--build-id=none -s" all
 
 clean:
-	rm -f $(O)/*.o $(O)/linuxxdoom *.o *~ *.flc
+	rm -f $(O)/*.o $(O)/*.d $(O)/linuxxdoom *.o *~ *.flc
