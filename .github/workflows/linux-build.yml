@@ -50,3 +50,23 @@ jobs:
           path: linuxdoom-1.10/linux/linuxxdoom
           if-no-files-found: error
           retention-days: 7
+
+  rust-port:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rustdoom
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+      - name: Run unit tests
+        run: cargo test --all-targets
+      - name: Build optimized Rust binary
+        run: cargo build --release
+      - name: Report Rust executable size
+        run: |
+          file target/release/linuxdoom-rs
+          size target/release/linuxdoom-rs
