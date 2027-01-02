@@ -24,12 +24,22 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y build-essential libx11-dev libxext-dev libnsl-dev
       - name: Build standard optimized version
-        run: make -C linuxdoom-1.10 clean all
+        run: |
+          make -C linuxdoom-1.10 clean all
+          echo "NORMAL_SIZE=$(stat -c%s linuxdoom-1.10/linux/linuxxdoom)" >> "$GITHUB_ENV"
       - name: Build size-optimized release
         run: make -C linuxdoom-1.10 release
-      - name: Verify release executable
+      - name: Verify and compare executable sizes
         run: |
           test -x linuxdoom-1.10/linux/linuxxdoom
+          RELEASE_SIZE=$(stat -c%s linuxdoom-1.10/linux/linuxxdoom)
+          echo "Standard optimized: $NORMAL_SIZE bytes"
+          echo "Size-optimized:     $RELEASE_SIZE bytes"
+          {
+            echo "## Linux DOOM build sizes"
+            echo "- Standard optimized: $NORMAL_SIZE bytes"
+            echo "- Size-optimized: $RELEASE_SIZE bytes"
+          } >> "$GITHUB_STEP_SUMMARY"
           file linuxdoom-1.10/linux/linuxxdoom
           size linuxdoom-1.10/linux/linuxxdoom
           ldd linuxdoom-1.10/linux/linuxxdoom
